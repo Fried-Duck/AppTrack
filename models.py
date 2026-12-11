@@ -1,5 +1,6 @@
 from datetime import date
 
+
 STATUSES = ("Interested", "Applied", "Interviewing", "Offer", "Rejected")
 
 class Application:
@@ -22,11 +23,14 @@ class Application:
         self.deadline = deadline
         self.id = id
 
+
     def __repr__(self):
         return f"Application(company={self.company!r}, position={self.position!r}, status={self.status!r})"
     
+
     def is_active(self):
         return self.status in ("Interested", "Applied", "Interviewing")
+    
     
     def to_dict(self):
         return {
