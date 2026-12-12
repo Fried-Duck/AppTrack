@@ -1,6 +1,6 @@
 import pytest
 
-from main import add_application, list_applications
+from main import add_application, list_applications, update_status
 
 
 # A valid application is added to the list and also returned
@@ -35,3 +35,31 @@ def test_list_applications_numbers_each_line():
 # No applications means no lines
 def test_list_applications_empty():
     assert list_applications([]) == []
+
+
+# Numbers shown to the user start at 1, so 2 means the second application
+def test_update_status_changes_only_that_application():
+    apps = []
+    add_application(apps, "Acme", "Dev")
+    add_application(apps, "Globex", "QA")
+    update_status(apps, 2, "Offer")
+    assert apps[0].status == "Interested"
+    assert apps[1].status == "Offer"
+
+
+# Out-of-range numbers are rejected, including 0 (apps[-1] would be the last one)
+@pytest.mark.parametrize("number", [0, 2, -1])
+def test_update_status_bad_number(number):
+    apps = []
+    add_application(apps, "Acme", "Dev")
+    with pytest.raises(ValueError):
+        update_status(apps, number, "Offer")
+    assert apps[0].status == "Interested"
+
+
+def test_update_status_bad_status():
+    apps = []
+    add_application(apps, "Acme", "Dev")
+    with pytest.raises(ValueError):
+        update_status(apps, 1, "Ghosted")
+    assert apps[0].status == "Interested"
