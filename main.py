@@ -28,7 +28,8 @@ def main():
             if not apps:
                 print("No Applications Yet")
             else:
-                list_applications(apps)
+                for line in list_applications(apps):
+                    print(line)
         elif choice == "3":
             pass
         elif choice == "4":
