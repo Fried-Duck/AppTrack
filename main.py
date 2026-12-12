@@ -25,7 +25,10 @@ def main():
                 save_applications(apps, "applications.csv")
                 print("Application successfully added")
         elif choice == "2":
-            pass
+            if not apps:
+                print("No Applications Yet")
+            else:
+                list_applications(apps)
         elif choice == "3":
             pass
         elif choice == "4":
@@ -37,6 +40,15 @@ def add_application(apps, company, position):
     app = Application(company, position)
     apps.append(app)
     return app
+
+def list_applications(apps):
+    lines = []
+    num = 0
+    for app in apps:
+        num += 1
+        line = f"{num}. {app.position} at {app.company} ({app.status})"
+        lines.append(line)
+    return lines
 
 if __name__ == "__main__":
     main()

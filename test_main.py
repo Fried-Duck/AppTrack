@@ -1,6 +1,6 @@
 import pytest
 
-from main import add_application
+from main import add_application, list_applications
 
 
 # A valid application is added to the list and also returned
@@ -19,3 +19,19 @@ def test_add_application_blank_company_adds_nothing():
     with pytest.raises(ValueError):
         add_application(apps, "   ", "Dev")
     assert apps == []
+
+
+# Each application becomes one numbered line, starting at 1
+def test_list_applications_numbers_each_line():
+    apps = []
+    add_application(apps, "Acme", "Dev")
+    add_application(apps, "Globex", "QA")
+    assert list_applications(apps) == [
+        "1. Dev at Acme (Interested)",
+        "2. QA at Globex (Interested)",
+    ]
+
+
+# No applications means no lines
+def test_list_applications_empty():
+    assert list_applications([]) == []
