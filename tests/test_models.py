@@ -1,6 +1,6 @@
 from datetime import date
 import pytest
-from models import Application
+from EzTrack.models import Application
 
 
 def test_default():

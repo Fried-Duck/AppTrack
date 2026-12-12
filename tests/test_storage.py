@@ -1,7 +1,7 @@
 from datetime import date
 
-from models import Application
-from storage import load_applications, save_applications
+from EzTrack.models import Application
+from EzTrack.storage import load_applications, save_applications
 
 
 def test_save_creates_file(tmp_path):
