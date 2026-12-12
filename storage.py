@@ -36,5 +36,5 @@ def load_applications(filename):
                 ))
         return apps
     except FileNotFoundError:
-        print("Error: No Saved Applications")
+        print("No Saved Applications")
         return apps
