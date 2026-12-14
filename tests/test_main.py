@@ -2,7 +2,7 @@ from datetime import date
 
 import pytest
 
-from main import add_application, list_applications, parse_date, update_status
+from main import add_application, describe_application, list_applications, parse_date, update_status
 
 
 # A valid application is added to the list and also returned
@@ -82,3 +82,15 @@ def test_parse_date():
 def test_parse_date_bad_text():
     with pytest.raises(ValueError):
         parse_date("01/05/2027")
+
+
+# Filled fields show their value, empty ones show a dash
+def test_describe_application():
+    app = add_application([], "Acme", "Dev", location="Austin",
+                          date_applied=date(2026, 1, 5))
+    lines = describe_application(app)
+    assert "Company: Acme" in lines
+    assert "Location: Austin" in lines
+    assert "DateApplied: 2026-01-05" in lines
+    assert "Notes: -" in lines
+    assert "Deadline: -" in lines

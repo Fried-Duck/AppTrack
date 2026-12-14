@@ -1,7 +1,12 @@
 from datetime import date
 
 from EzTrack.models import Application, STATUSES
-from EzTrack.database import create_table, insert_application, load_applications, update_status_in_db
+from EzTrack.database import (
+    create_table,
+    insert_application,
+    load_applications,
+    update_status_in_db,
+)
 
 DB_FILE = "applications.db"
 
@@ -14,8 +19,9 @@ def main():
     while True:
         print("1. Add Application\n"
               "2. List Applications\n"
-              "3. Update Status\n"
-              "4. Quit")
+              "3. Describe Application\n"
+              "4. Update Status\n"
+              "5. Quit")
 
         choice = input("Choose: ")
         print()
@@ -58,6 +64,23 @@ def main():
                 # Show the numbers the user can pick from
                 for line in list_applications(apps):
                     print(line)
+                try:
+                    num = int(input("Enter application number: "))
+                except ValueError:
+                    print(f"Must be a number between 1-{len(apps)}")
+                else:
+                    if num >= 1 and num <= len(apps):
+                        for line in describe_application(apps[num - 1]):
+                            print(line)
+                    else:
+                        print(f"Number must be 1-{len(apps)}")
+        elif choice == "4":
+            if not apps:
+                print("No applications yet")
+            else:
+                # Show the numbers the user can pick from
+                for line in list_applications(apps):
+                    print(line)
                 num = input("Enter application number: ")
                 new_status = input(f"Enter new status {STATUSES}: ")
                 try:
@@ -70,7 +93,7 @@ def main():
                     # The menu number is a list position; the database needs the id
                     update_status_in_db(DB_FILE, apps[number - 1].id, new_status)
                     print("Application status updated")
-        elif choice == "4":
+        elif choice == "5":
             break
         else:
             print("Select a valid option\n")
@@ -100,6 +123,16 @@ def list_applications(apps):
     return lines
 
 
+def describe_application(app):
+    lines = []
+    for label, value in app.to_dict().items():
+        if not value:
+            lines.append(f"{label}: -")
+        else:
+            lines.append(f"{label}: {value}")
+    return lines
+
+
 def update_status(apps, number, new_status):
     if new_status not in STATUSES:
         raise ValueError(f"Status must be one of {STATUSES}, got {new_status!r}")
@@ -107,7 +140,6 @@ def update_status(apps, number, new_status):
         apps[number - 1].status = new_status
     else:
         raise ValueError(f"Number must be 1-{len(apps)}")
-    
 
 
 if __name__ == "__main__":
