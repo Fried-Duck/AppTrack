@@ -1,32 +1,38 @@
 from EzTrack.models import Application, STATUSES
-from EzTrack.export import load_applications, save_applications
+from EzTrack.database import create_table, insert_application, load_applications, update_status_in_db
+
+DB_FILE = "applications.db"
 
 
 def main():
-    apps = load_applications("applications.csv")
+    # Make sure the table exists, then read the saved applications
+    create_table(DB_FILE)
+    apps = load_applications(DB_FILE)
 
     while True:
         print("1. Add Application\n"
               "2. List Applications\n"
               "3. Update Status\n"
               "4. Quit")
-        
+
         choice = input("Choose: ")
         print()
-        
-        if choice == '1':
+
+        if choice == "1":
             company = input("Enter company name: ")
             position = input("Enter position name: ")
             try:
-                add_application(apps, company, position)
+                app = add_application(apps, company, position)
             except ValueError as error:
                 print(error)
             else:
-                save_applications(apps, "applications.csv")
+                insert_application(DB_FILE, app)
+                # Reload so the new application has its database id
+                apps = load_applications(DB_FILE)
                 print("Application successfully added")
         elif choice == "2":
             if not apps:
-                print("No Applications Yet")
+                print("No applications yet")
             else:
                 for line in list_applications(apps):
                     print(line)
@@ -34,14 +40,20 @@ def main():
             if not apps:
                 print("No applications yet")
             else:
+                # Show the numbers the user can pick from
+                for line in list_applications(apps):
+                    print(line)
                 num = input("Enter application number: ")
-                new_status = input("Enter new status: ")
+                new_status = input(f"Enter new status {STATUSES}: ")
                 try:
-                    update_status(apps, int(num), new_status)
+                    number = int(num)
+                    # Checks the number and status, and updates the list
+                    update_status(apps, number, new_status)
                 except ValueError as error:
                     print(error)
                 else:
-                    save_applications(apps, "applications.csv")
+                    # The menu number is a list position; the database needs the id
+                    update_status_in_db(DB_FILE, apps[number - 1].id, new_status)
                     print("Application status updated")
         elif choice == "4":
             break
