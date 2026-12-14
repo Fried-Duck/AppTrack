@@ -1,7 +1,7 @@
 import sqlite3
 from datetime import date
 
-from EzTrack.database import create_table, insert_application
+from EzTrack.database import create_table, insert_application, load_applications
 from EzTrack.models import Application
 
 
@@ -56,3 +56,30 @@ def test_insert_application_with_deadline(tmp_path):
     conn.close()
 
     assert rows == [("Joe's", "2026-01-05", "2026-02-01")]
+
+
+# Round trip: what we insert should be what we load back
+def test_load_applications(tmp_path):
+    filename = tmp_path / "test.db"
+    create_table(filename)
+    first = Application("Acme", "Dev", status="Applied", url="u", location="l",
+                        notes="n", date_applied=date(2026, 1, 5),
+                        deadline=date(2026, 2, 1))
+    second = Application("Globex", "QA")
+    insert_application(filename, first)
+    insert_application(filename, second)
+
+    loaded = load_applications(filename)
+
+    assert len(loaded) == 2
+    assert loaded[0].to_dict() == first.to_dict()
+    assert loaded[1].to_dict() == second.to_dict()
+    # to_dict() leaves out the id, so check it separately
+    assert [app.id for app in loaded] == [1, 2]
+
+
+# A new table has no rows
+def test_load_applications_empty(tmp_path):
+    filename = tmp_path / "test.db"
+    create_table(filename)
+    assert load_applications(filename) == []

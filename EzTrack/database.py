@@ -1,4 +1,6 @@
 import sqlite3
+from EzTrack.models import Application
+from datetime import date
 
 def create_table(filename):
     conn = sqlite3.connect(filename)
@@ -31,3 +33,28 @@ def insert_application(filename, app):
                    app.notes))
     conn.commit()
     conn.close()
+
+
+def load_applications(filename):
+    apps = []
+    conn = sqlite3.connect(filename)
+    rows = conn.execute("""SELECT company, position,
+                         status, url, location, date_applied,
+                         deadline, notes, id FROM applications
+                         ORDER BY id""").fetchall()
+    conn.close()
+    for row in rows:
+        if row[6]:
+            deadline = date.fromisoformat(row[6])
+        else:
+            deadline = None
+        apps.append(Application(company=row[0],
+                    position=row[1],
+                    url=row[3],
+                    location=row[4],
+                    date_applied=date.fromisoformat(row[5]),
+                    deadline=deadline,
+                    status=row[2],
+                    notes=row[7],
+                    id=row[8]))
+    return apps
