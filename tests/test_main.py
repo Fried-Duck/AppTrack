@@ -1,6 +1,6 @@
 import pytest
 
-from EzTrack.main import add_application, list_applications, update_status
+from main import add_application, list_applications, update_status
 
 
 # A valid application is added to the list and also returned

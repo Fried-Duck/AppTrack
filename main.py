@@ -1,5 +1,5 @@
 from EzTrack.models import Application, STATUSES
-from EzTrack.storage import load_applications, save_applications
+from EzTrack.export import load_applications, save_applications
 
 
 def main():
