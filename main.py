@@ -1,3 +1,5 @@
+from datetime import date
+
 from EzTrack.models import Application, STATUSES
 from EzTrack.database import create_table, insert_application, load_applications, update_status_in_db
 
@@ -21,8 +23,21 @@ def main():
         if choice == "1":
             company = input("Enter company name: ")
             position = input("Enter position name: ")
+
+            # Optional fields, keyed by the names Application expects
+            print("Press Enter to skip any of the following.")
+            details = {
+                "url": input("Job posting URL: "),
+                "location": input("Location: "),
+                "date_applied": input("Date applied (YYYY-MM-DD, blank = today): "),
+                "deadline": input("Deadline (YYYY-MM-DD): "),
+                "notes": input("Notes: "),
+            }
             try:
-                app = add_application(apps, company, position)
+                # Turn the typed dates into real dates (or None if blank)
+                details["date_applied"] = parse_date(details["date_applied"])
+                details["deadline"] = parse_date(details["deadline"])
+                app = add_application(apps, company, position, **details)
             except ValueError as error:
                 print(error)
             else:
@@ -61,8 +76,16 @@ def main():
             print("Select a valid option\n")
 
 
-def add_application(apps, company, position):
-    app = Application(company, position)
+def parse_date(text):
+    # Blank means "not given"; bad text raises ValueError
+    if not text.strip():
+        return None
+    return date.fromisoformat(text.strip())
+
+
+def add_application(apps, company, position, **details):
+    # **details passes any extra named values on to Application
+    app = Application(company, position, **details)
     apps.append(app)
     return app
 

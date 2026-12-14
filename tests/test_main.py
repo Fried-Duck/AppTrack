@@ -1,6 +1,8 @@
+from datetime import date
+
 import pytest
 
-from main import add_application, list_applications, update_status
+from main import add_application, list_applications, parse_date, update_status
 
 
 # A valid application is added to the list and also returned
@@ -63,3 +65,20 @@ def test_update_status_bad_status():
     with pytest.raises(ValueError):
         update_status(apps, 1, "Ghosted")
     assert apps[0].status == "Interested"
+
+
+def test_add_application_with_details():
+    details = {"location": "Austin", "deadline": date(2027, 1, 5)}
+    app = add_application([], "Acme", "Dev", **details)
+    assert app.location == "Austin"
+    assert app.deadline == date(2027, 1, 5)
+
+
+def test_parse_date():
+    assert parse_date("2027-01-05") == date(2027, 1, 5)
+    assert parse_date("   ") is None
+
+
+def test_parse_date_bad_text():
+    with pytest.raises(ValueError):
+        parse_date("01/05/2027")
