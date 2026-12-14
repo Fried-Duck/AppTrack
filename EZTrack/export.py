@@ -1,7 +1,7 @@
 import csv
 from datetime import date
 
-from EzTrack.models import Application
+from EZTrack.models import Application
 
 FIELDNAMES = ["Company", "Position", "Status", "URL", "Location",
               "DateApplied", "Deadline", "Notes"]

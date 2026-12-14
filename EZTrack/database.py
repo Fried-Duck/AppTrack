@@ -1,7 +1,7 @@
 import sqlite3
 from datetime import date
 
-from EzTrack.models import Application, STATUSES
+from EZTrack.models import Application, STATUSES
 
 
 def create_table(filename):

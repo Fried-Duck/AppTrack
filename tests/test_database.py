@@ -3,8 +3,8 @@ from datetime import date
 
 import pytest
 
-from EzTrack.database import create_table, insert_application, load_applications, update_status_in_db
-from EzTrack.models import Application
+from EZTrack.database import create_table, insert_application, load_applications, update_status_in_db
+from EZTrack.models import Application
 
 
 # The table should exist after create_table runs

@@ -1,7 +1,7 @@
 from datetime import date
 
-from EzTrack.models import Application, STATUSES
-from EzTrack.database import (
+from EZTrack.models import Application, STATUSES
+from EZTrack.database import (
     create_table,
     insert_application,
     load_applications,
