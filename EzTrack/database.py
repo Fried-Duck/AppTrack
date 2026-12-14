@@ -14,3 +14,20 @@ def create_table(filename):
                  notes TEXT)""")
     conn.commit()
     conn.close()
+
+
+def insert_application(filename, app):
+    date_applied = app.date_applied.isoformat()
+    if app.deadline:
+        deadline = app.deadline.isoformat()
+    else:
+        deadline = None
+    conn = sqlite3.connect(filename)
+    conn.execute("""INSERT INTO applications (company,
+                 position, status, url, location, date_applied,
+                 deadline, notes) VALUES (?, ?, ?, ?, ?, ?, ?, ?)""",
+                 (app.company, app.position, app.status, app.url,
+                   app.location, date_applied, deadline,
+                   app.notes))
+    conn.commit()
+    conn.close()

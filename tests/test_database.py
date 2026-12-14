@@ -1,6 +1,8 @@
 import sqlite3
+from datetime import date
 
-from EzTrack.database import create_table
+from EzTrack.database import create_table, insert_application
+from EzTrack.models import Application
 
 
 # The table should exist after create_table runs
@@ -22,3 +24,35 @@ def test_create_table_twice(tmp_path):
     filename = tmp_path / "test.db"
     create_table(filename)
     create_table(filename)
+
+
+# Reading with a new connection proves the row was committed
+def test_insert_application(tmp_path):
+    filename = tmp_path / "test.db"
+    create_table(filename)
+    insert_application(filename, Application("Acme", "Dev"))
+
+    conn = sqlite3.connect(filename)
+    rows = conn.execute(
+        "SELECT company, position, deadline FROM applications"
+    ).fetchall()
+    conn.close()
+
+    assert rows == [("Acme", "Dev", None)]
+
+
+# Dates are stored as text, and an apostrophe must not break the SQL
+def test_insert_application_with_deadline(tmp_path):
+    filename = tmp_path / "test.db"
+    create_table(filename)
+    app = Application("Joe's", "Runner",
+                      date_applied=date(2026, 1, 5), deadline=date(2026, 2, 1))
+    insert_application(filename, app)
+
+    conn = sqlite3.connect(filename)
+    rows = conn.execute(
+        "SELECT company, date_applied, deadline FROM applications"
+    ).fetchall()
+    conn.close()
+
+    assert rows == [("Joe's", "2026-01-05", "2026-02-01")]
