@@ -1,5 +1,5 @@
 import sqlite3
-from EzTrack.models import Application
+from EzTrack.models import Application, STATUSES
 from datetime import date
 
 def create_table(filename):
@@ -58,3 +58,13 @@ def load_applications(filename):
                     notes=row[7],
                     id=row[8]))
     return apps
+
+
+def update_status_in_db(filename, app_id, new_status):
+    if new_status not in STATUSES:
+        raise ValueError(f"Status must be one of {STATUSES}, got {new_status!r}")
+    conn = sqlite3.connect(filename)
+    conn.execute("""UPDATE applications SET status = ? WHERE id = ?""", (new_status, app_id))
+    conn.commit()
+    conn.close()
+

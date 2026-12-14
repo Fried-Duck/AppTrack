@@ -1,7 +1,9 @@
 import sqlite3
 from datetime import date
 
-from EzTrack.database import create_table, insert_application, load_applications
+import pytest
+
+from EzTrack.database import create_table, insert_application, load_applications, update_status_in_db
 from EzTrack.models import Application
 
 
@@ -83,3 +85,29 @@ def test_load_applications_empty(tmp_path):
     filename = tmp_path / "test.db"
     create_table(filename)
     assert load_applications(filename) == []
+
+
+# Only the row with the matching id should change
+def test_update_status_in_db(tmp_path):
+    filename = tmp_path / "test.db"
+    create_table(filename)
+    insert_application(filename, Application("Acme", "Dev"))
+    insert_application(filename, Application("Globex", "QA"))
+
+    update_status_in_db(filename, 2, "Offer")
+
+    loaded = load_applications(filename)
+    assert loaded[0].status == "Interested"
+    assert loaded[1].status == "Offer"
+
+
+# A bad status is rejected before anything is written
+def test_update_status_in_db_bad_status(tmp_path):
+    filename = tmp_path / "test.db"
+    create_table(filename)
+    insert_application(filename, Application("Acme", "Dev"))
+
+    with pytest.raises(ValueError):
+        update_status_in_db(filename, 1, "bad")
+
+    assert load_applications(filename)[0].status == "Interested"
