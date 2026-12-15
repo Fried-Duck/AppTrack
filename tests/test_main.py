@@ -2,7 +2,14 @@ from datetime import date
 
 import pytest
 
-from main import add_application, describe_application, list_applications, parse_date, update_status
+from main import (
+    add_application,
+    describe_application,
+    list_applications,
+    parse_date,
+    summarize_applications,
+    update_status,
+)
 
 
 # A valid application is added to the list and also returned
@@ -94,3 +101,18 @@ def test_describe_application():
     assert "DateApplied: 2026-01-05" in lines
     assert "Notes: -" in lines
     assert "Deadline: -" in lines
+
+
+# One line per status, then the response rate (1 of 2 sent = 50.0%)
+def test_summarize_applications():
+    apps = []
+    add_application(apps, "Acme", "Dev", status="Applied")
+    add_application(apps, "Globex", "QA", status="Offer")
+    assert summarize_applications(apps) == [
+        "Interested: 0",
+        "Applied: 1",
+        "Interviewing: 0",
+        "Offer: 1",
+        "Rejected: 0",
+        "Response rate: 50.0%",
+    ]

@@ -1,6 +1,7 @@
 from datetime import date
 
 from EZTrack.models import Application, STATUSES
+from EZTrack.analytics import count_by_status, response_rate
 from EZTrack.database import (
     create_table,
     insert_application,
@@ -17,11 +18,14 @@ def main():
     apps = load_applications(DB_FILE)
 
     while True:
-        print("1. Add Application\n"
-              "2. List Applications\n"
-              "3. Describe Application\n"
-              "4. Update Status\n"
-              "5. Quit")
+        print(
+            "1. Add Application\n"
+            "2. List Applications\n"
+            "3. Describe Application\n"
+            "4. Update Status\n"
+            "5. Summary\n"
+            "6. Quit"
+        )
 
         choice = input("Choose: ")
         print()
@@ -94,6 +98,13 @@ def main():
                     update_status_in_db(DB_FILE, apps[number - 1].id, new_status)
                     print("Application status updated")
         elif choice == "5":
+            if not apps:
+                print("No applications yet")
+            else:
+                for line in summarize_applications(apps):
+                    print(line)
+                print()
+        elif choice == "6":
             break
         else:
             print("Select a valid option\n")
@@ -130,6 +141,15 @@ def describe_application(app):
             lines.append(f"{label}: -")
         else:
             lines.append(f"{label}: {value}")
+    return lines
+
+
+def summarize_applications(apps):
+    # One line per status, then the response rate
+    lines = []
+    for status, count in count_by_status(apps).items():
+        lines.append(f"{status}: {count}")
+    lines.append(f"Response rate: {response_rate(apps)}%")
     return lines
 
 
