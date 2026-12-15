@@ -1,4 +1,4 @@
-from EZTrack.analytics import count_by_status
+from EZTrack.analytics import count_by_status, response_rate
 from EZTrack.models import Application, STATUSES
 
 
@@ -19,3 +19,45 @@ def test_counts_each_status():
     assert counts["Applied"] == 2
     assert counts["Offer"] == 1
     assert counts["Rejected"] == 0
+
+
+# No applications means nothing to divide by, so the rate is 0.0
+def test_response_rate_empty_list():
+    assert response_rate([]) == 0.0
+
+
+# Interested applications haven't been sent yet, so they don't count
+def test_response_rate_only_interested():
+    apps = [Application("Acme", "Developer")]
+    assert response_rate(apps) == 0.0
+
+
+# One of the two sent applications got a response: 1 / 2 = 50%
+def test_response_rate_half():
+    apps = [
+        Application("Acme", "Developer", status="Applied"),
+        Application("Globex", "Analyst", status="Offer"),
+    ]
+    assert response_rate(apps) == 50.0
+
+
+# 2 out of 3 is 66.666..., which should be rounded to 1 decimal place
+def test_response_rate_is_rounded():
+    apps = [
+        Application("Acme", "Developer", status="Applied"),
+        Application("Globex", "Analyst", status="Interviewing"),
+        Application("Initech", "Tester", status="Rejected"),
+    ]
+    assert response_rate(apps) == 66.7
+
+
+# 3 out of 4 is 75%, Interested applications should not be counted
+def test_response_rate_all_statuses():
+    apps = [
+        Application("Acme", "Developer", status="Applied"),
+        Application("Globex", "Analyst", status="Interviewing"),
+        Application("Initech", "Tester", status="Rejected"),
+        Application("Google", "CEO", status="Interested"),
+        Application("IBM", "Prompter", status="Offer"),
+    ]
+    assert response_rate(apps) == 75.0
