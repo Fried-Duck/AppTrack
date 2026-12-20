@@ -4,6 +4,7 @@ import pytest
 
 from main import (
     add_application,
+    cleanup_filename,
     describe_application,
     list_applications,
     parse_date,
@@ -93,8 +94,9 @@ def test_parse_date_bad_text():
 
 # Filled fields show their value, empty ones show a dash
 def test_describe_application():
-    app = add_application([], "Acme", "Dev", location="Austin",
-                          date_applied=date(2026, 1, 5))
+    app = add_application(
+        [], "Acme", "Dev", location="Austin", date_applied=date(2026, 1, 5)
+    )
     lines = describe_application(app)
     assert "Company: Acme" in lines
     assert "Location: Austin" in lines
@@ -127,3 +129,25 @@ def test_summarize_applications_with_expired():
     lines = summarize_applications(apps)
     assert "Expired: 1" in lines
     assert "Response rate: 100.0%" in lines
+
+
+# Blank input (or only spaces) falls back to the default file name
+@pytest.mark.parametrize("text", ["", "   "])
+def test_cleanup_filename_blank_uses_default(text):
+    assert cleanup_filename(text) == "applications.csv"
+
+
+# A name without .csv gets it added
+def test_cleanup_filename_adds_extension():
+    assert cleanup_filename("jobs") == "jobs.csv"
+
+
+# Spaces around the name are removed, and .csv is not added twice
+@pytest.mark.parametrize("text", ["jobs.csv", "  jobs.csv  "])
+def test_cleanup_filename_keeps_existing_extension(text):
+    assert cleanup_filename(text) == "jobs.csv"
+
+
+# The extension check ignores upper/lower case
+def test_cleanup_filename_extension_any_case():
+    assert cleanup_filename("JOBS.CSV") == "JOBS.CSV"

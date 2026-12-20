@@ -3,6 +3,7 @@ from datetime import date
 from EZTrack.models import Application, STATUSES
 from EZTrack.analytics import count_by_status, response_rate
 from EZTrack.deadline import find_expired
+from EZTrack.export import save_applications
 from EZTrack.database import (
     create_table,
     delete_application_in_db,
@@ -40,7 +41,8 @@ def main():
             "3. Describe Application\n"
             "4. Update Status\n"
             "5. Summary\n"
-            "6. Quit"
+            "6. Export to CSV\n"
+            "7. Quit"
         )
 
         choice = input("Choose: ")
@@ -121,6 +123,18 @@ def main():
                     print(line)
                 print()
         elif choice == "6":
+            if not apps:
+                print("No applications yet")
+            else:
+                filename = cleanup_filename(input("File name: "))
+                try:
+                    save_applications(apps, filename)
+                except OSError as error:
+                    print(f"Could not save the file: {error}")
+                else:
+                    print(f"Saved application(s) to {filename}")
+                print()
+        elif choice == "7":
             break
         else:
             print("Select a valid option\n")
@@ -185,6 +199,15 @@ def update_status(apps, number, new_status):
         apps[number - 1].status = new_status
     else:
         raise ValueError(f"Number must be 1-{len(apps)}")
+
+
+def cleanup_filename(name):
+    if name.strip() == "":
+        return "applications.csv"
+    elif name.strip().lower().endswith(".csv") != True:
+        return name.strip() + ".csv"
+    else:
+        return name.strip()
 
 
 if __name__ == "__main__":

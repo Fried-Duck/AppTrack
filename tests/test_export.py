@@ -1,5 +1,7 @@
 from datetime import date
 
+import pytest
+
 from EZTrack.models import Application
 from EZTrack.export import load_applications, save_applications
 
@@ -32,3 +34,10 @@ def test_save_then_load_keeps_data(tmp_path):
 # Before anything has been saved there is no file, so we expect an empty list
 def test_load_missing_file_returns_empty_list(tmp_path):
     assert load_applications(tmp_path / "nope.csv") == []
+
+
+# Saving into a folder that doesn't exist fails with an OSError,
+# which is what the menu catches
+def test_save_into_missing_folder_raises_oserror(tmp_path):
+    with pytest.raises(OSError):
+        save_applications([], tmp_path / "missing" / "jobs.csv")
