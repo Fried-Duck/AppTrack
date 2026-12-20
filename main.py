@@ -2,8 +2,10 @@ from datetime import date
 
 from EZTrack.models import Application, STATUSES
 from EZTrack.analytics import count_by_status, response_rate
+from EZTrack.deadline import find_expired
 from EZTrack.database import (
     create_table,
+    delete_application_in_db,
     insert_application,
     load_applications,
     update_status_in_db,
@@ -16,6 +18,20 @@ def main():
     # Make sure the table exists, then read the saved applications
     create_table(DB_FILE)
     apps = load_applications(DB_FILE)
+
+    # On startup, expire applications whose deadline has arrived
+    expired = expire_applications(DB_FILE, apps, date.today())
+    if expired:
+        print(f"{len(expired)} application(s) expired:")
+        for app in expired:
+            print(f"- {app.position} at {app.company}")
+        if input("Remove them? (y/n): ").strip().lower() == "y":
+            for app in expired:
+                delete_application_in_db(DB_FILE, app.id)
+            # Reload so the removed applications are gone from the list
+            apps = load_applications(DB_FILE)
+            print("Removed")
+        print()
 
     while True:
         print(
@@ -151,6 +167,15 @@ def summarize_applications(apps):
         lines.append(f"{status}: {count}")
     lines.append(f"Response rate: {response_rate(apps)}%")
     return lines
+
+
+def expire_applications(filename, apps, today):
+    # Mark each expired application in the list and in the database
+    expired = find_expired(apps, today)
+    for app in expired:
+        app.status = "Expired"
+        update_status_in_db(filename, app.id, "Expired")
+    return expired
 
 
 def update_status(apps, number, new_status):

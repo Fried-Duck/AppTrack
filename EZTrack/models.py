@@ -1,6 +1,6 @@
 from datetime import date
 
-STATUSES = ("Interested", "Applied", "Interviewing", "Offer", "Rejected")
+STATUSES = ("Interested", "Applied", "Interviewing", "Offer", "Rejected", "Expired")
 
 
 class Application:

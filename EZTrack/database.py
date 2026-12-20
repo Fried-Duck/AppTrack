@@ -83,3 +83,10 @@ def update_status_in_db(filename, app_id, new_status):
     )
     conn.commit()
     conn.close()
+
+
+def delete_application_in_db(filename, app_id):
+    conn = sqlite3.connect(filename)
+    conn.execute("DELETE FROM applications WHERE id = ?", (app_id,))
+    conn.commit()
+    conn.close()

@@ -3,7 +3,13 @@ from datetime import date
 
 import pytest
 
-from EZTrack.database import create_table, insert_application, load_applications, update_status_in_db
+from EZTrack.database import (
+    create_table,
+    delete_application_in_db,
+    insert_application,
+    load_applications,
+    update_status_in_db,
+)
 from EZTrack.models import Application
 
 
@@ -111,3 +117,17 @@ def test_update_status_in_db_bad_status(tmp_path):
         update_status_in_db(filename, 1, "bad")
 
     assert load_applications(filename)[0].status == "Interested"
+
+
+# Only the row with the matching id should be removed
+def test_delete_application_in_db(tmp_path):
+    filename = tmp_path / "test.db"
+    create_table(filename)
+    insert_application(filename, Application("Acme", "Dev"))
+    insert_application(filename, Application("Globex", "QA"))
+
+    delete_application_in_db(filename, 1)
+
+    loaded = load_applications(filename)
+    assert len(loaded) == 1
+    assert loaded[0].company == "Globex"

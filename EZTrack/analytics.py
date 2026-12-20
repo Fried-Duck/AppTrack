@@ -16,7 +16,7 @@ def response_rate(apps):
     results = count_by_status(apps)
     responded = results["Interviewing"] + results["Offer"] + results["Rejected"]
 
-    sent = len(apps) - results["Interested"]
+    sent = len(apps) - results["Interested"] - results["Expired"]
     if sent == 0:
         return 0.0
     return round((responded / sent) * 100, 1)

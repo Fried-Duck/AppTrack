@@ -61,3 +61,31 @@ def test_response_rate_all_statuses():
         Application("IBM", "Prompter", status="Offer"),
     ]
     assert response_rate(apps) == 75.0
+
+
+# Expired is a real status, so it gets its own count
+def test_counts_expired():
+    apps = [
+        Application("Acme", "Developer", status="Expired"),
+        Application("Globex", "Analyst", status="Expired"),
+        Application("Initech", "Tester", status="Applied"),
+    ]
+    counts = count_by_status(apps)
+    assert counts["Expired"] == 2
+    assert counts["Applied"] == 1
+
+
+# Expired applications were never sent, so they are left out of the rate
+def test_response_rate_ignores_expired():
+    apps = [
+        Application("Acme", "Developer", status="Applied"),
+        Application("Globex", "Analyst", status="Offer"),
+        Application("Initech", "Tester", status="Expired"),
+    ]
+    assert response_rate(apps) == 50.0
+
+
+# Only Expired applications means nothing was sent, so the rate is 0.0
+def test_response_rate_only_expired():
+    apps = [Application("Acme", "Developer", status="Expired")]
+    assert response_rate(apps) == 0.0

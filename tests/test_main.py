@@ -114,5 +114,16 @@ def test_summarize_applications():
         "Interviewing: 0",
         "Offer: 1",
         "Rejected: 0",
+        "Expired: 0",
         "Response rate: 50.0%",
     ]
+
+
+# Expired applications are counted on their own line and left out of the rate
+def test_summarize_applications_with_expired():
+    apps = []
+    add_application(apps, "Acme", "Dev", status="Offer")
+    add_application(apps, "Globex", "QA", status="Expired")
+    lines = summarize_applications(apps)
+    assert "Expired: 1" in lines
+    assert "Response rate: 100.0%" in lines
